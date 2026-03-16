@@ -31,6 +31,8 @@ export function HomepageClient({
   initialAvgScore,
 }: HomepageClientProps) {
   const [code, setCode] = useState("");
+  const MAX_CODE_LENGTH = 2000;
+  const isOverLimit = code.length > MAX_CODE_LENGTH;
   const leaderboardData = initialLeaderboard;
   const totalCount = initialTotalCount;
   const avgScore = initialAvgScore;
@@ -51,17 +53,17 @@ export function HomepageClient({
         </p>
       </div>
 
-      <CodeEditor value={code} onChange={setCode} />
+      <CodeEditor value={code} onChange={setCode} maxLength={MAX_CODE_LENGTH} />
 
       <div className="w-full max-w-140 flex items-center justify-between">
         <Toggle label="roast mode" />
-        <Button size="small" disabled={!code.trim()}>
+        <Button size="small" disabled={!code.trim() || isOverLimit}>
           roast_my_code
         </Button>
       </div>
 
       <div className="flex justify-center gap-4 text-[11px] text-text-tertiary font-mono">
-        <span>{totalCount.toLocaleString()} codes roasted</span>
+        <span>{totalCount} codes roasted</span>
         <span>·</span>
         <span>avg score: {avgScore.toFixed(1)}/10</span>
       </div>
@@ -115,7 +117,7 @@ export function HomepageClient({
         </div>
 
         <p className="text-center text-[11px] text-text-tertiary font-mono py-2">
-          showing top 3 of {totalCount.toLocaleString()} ·{" "}
+          showing top 3 of {totalCount} ·{" "}
           <Link
             href="/leaderboard"
             className="text-text-secondary hover:text-text-primary transition-colors"

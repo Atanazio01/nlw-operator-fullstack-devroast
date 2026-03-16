@@ -32,6 +32,7 @@ export interface CodeEditorProps {
   onChange?: (value: string) => void;
   language?: string;
   onLanguageChange?: (language: string) => void;
+  maxLength?: number;
 }
 
 export function CodeEditor({
@@ -39,15 +40,18 @@ export function CodeEditor({
   onChange,
   language: initialLanguage,
   onLanguageChange,
+  maxLength = 2000,
 }: CodeEditorProps) {
   const [code, setCode] = React.useState(value);
   const [highlightedLines, setHighlightedLines] = React.useState<string[]>([]);
+  const isOverLimit = code.length > maxLength;
   const [language, setLanguage] = React.useState(initialLanguage || "text");
   const [highlighterState, setHighlighterState] =
     React.useState<HighlighterState>({ highlighter: null });
   const [showDropdown, setShowDropdown] = React.useState(false);
   const [isHighlighterReady, setIsHighlighterReady] = React.useState(false);
   const [isHighlighting, setIsHighlighting] = React.useState(false);
+  const [isPaste, setIsPaste] = React.useState(false);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
   const highlightRef = React.useRef<HTMLDivElement>(null);
   const debounceRef = React.useRef<NodeJS.Timeout | null>(null);
@@ -62,6 +66,15 @@ export function CodeEditor({
       setLanguage(initialLanguage);
     }
   }, [initialLanguage]);
+
+  React.useEffect(() => {
+    if (isPaste && textareaRef.current) {
+      textareaRef.current.selectionStart = code.length;
+      textareaRef.current.selectionEnd = code.length;
+      textareaRef.current.focus();
+      setIsPaste(false);
+    }
+  }, [code, isPaste]);
 
   React.useEffect(() => {
     async function initHighlighter() {
@@ -136,7 +149,7 @@ export function CodeEditor({
         setHighlightedLines([]);
       }
     },
-    [highlighterState],
+    [highlighterState, code, language],
   );
 
   React.useEffect(() => {
@@ -146,6 +159,10 @@ export function CodeEditor({
   }, [code, language, highlightCode, isHighlighterReady]);
 
   const handleCodeChange = (newCode: string) => {
+    if (newCode.length > maxLength) {
+      newCode = newCode.slice(0, maxLength);
+    }
+
     setCode(newCode);
 
     if (detectDebounceRef.current) {
@@ -163,6 +180,29 @@ export function CodeEditor({
     }, 300);
 
     onChange?.(newCode);
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const pastedText = e.clipboardData.getData("text");
+    let finalCode = code + pastedText;
+
+    if (!finalCode.endsWith("\n")) {
+      finalCode = finalCode + "\n";
+    }
+
+    setCode(finalCode);
+    setIsPaste(true);
+    onChange?.(finalCode);
+
+    if (language === "text" || language === "plaintext") {
+      const detected = detectLanguage(finalCode);
+      if (detected && detected !== "plaintext") {
+        setLanguage(detected);
+        onLanguageChange?.(detected);
+      }
+    }
+
+    e.preventDefault();
   };
 
   const handleLanguageSelect = (lang: string) => {
@@ -234,8 +274,8 @@ export function CodeEditor({
           )}
         </div>
       </div>
-      <div className="flex flex-1 min-h-[320px] relative">
-        <div className="flex flex-col w-8 py-1.5 pr-2 border-r border-border-primary text-right bg-bg-surface shrink-0 select-none">
+      <div className="flex max-h-[320px] min-h-[320px] relative">
+        <div className="flex flex-col w-8 py-1.5 pr-2 border-r border-border-primary text-right bg-bg-surface shrink-0 select-none overflow-hidden">
           {Array.from({ length: lineCount }, (_, i) => i + 1).map((num) => (
             <span
               key={num}
@@ -248,7 +288,7 @@ export function CodeEditor({
         <div className="flex-1 relative overflow-hidden">
           <div
             ref={highlightRef}
-            className="absolute inset-0 overflow-auto font-mono text-[13px] leading-[22px] pointer-events-none"
+            className="absolute inset-0 overflow-y-auto font-mono text-[13px] leading-[22px] pointer-events-none"
             style={{ color: "#FAFAFA" }}
           >
             {highlightedLines.length > 0 ? (
@@ -270,6 +310,7 @@ export function CodeEditor({
             ref={textareaRef}
             value={code}
             onChange={(e) => handleCodeChange(e.target.value)}
+            onPaste={handlePaste}
             onScroll={handleScroll}
             placeholder="// paste your code here..."
             className="absolute inset-0 w-full h-full p-0 pr-1.5 pl-1.5 bg-transparent text-[13px] font-mono leading-[22px] resize-none outline-none placeholder:text-text-tertiary whitespace-pre-wrap break-all"
@@ -277,6 +318,13 @@ export function CodeEditor({
             style={{ color: "transparent", caretColor: "#FAFAFA" }}
           />
         </div>
+      </div>
+      <div className="flex items-center justify-end px-3 py-1 border-t border-border-primary bg-bg-surface">
+        <span
+          className={`text-[10px] font-mono ${isOverLimit ? "text-accent-red" : "text-text-tertiary"}`}
+        >
+          {code.length} / {maxLength}
+        </span>
       </div>
     </div>
   );
