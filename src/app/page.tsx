@@ -1,5 +1,8 @@
+import { getShameLeaderboard } from "@/server/routers/metrics";
 import { HomepageClient } from "./components/home-client";
 
-export default function HomePage() {
-  return <HomepageClient />;
+export default async function HomePage() {
+  const shameLeaderboardData = await getShameLeaderboard();
+
+  return <HomepageClient shameLeaderboardData={shameLeaderboardData} />;
 }

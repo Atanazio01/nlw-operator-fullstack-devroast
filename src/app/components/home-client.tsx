@@ -1,16 +1,22 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { Metrics } from "@/components/metrics";
-import {
-  ShameLeaderboardSkeleton,
-  ShameLeaderboardWithSuspense,
-} from "@/components/shame-leaderboard";
+import { ShameLeaderboard } from "@/components/shame-leaderboard";
 import { Button } from "@/components/ui/button";
 import { CodeEditor } from "@/components/ui/code-editor";
 import { Toggle } from "@/components/ui/toggle";
 
-export function HomepageClient() {
+interface HomepageClientProps {
+  shameLeaderboardData: {
+    rank: number;
+    score: number;
+    code: string;
+    language: string;
+  }[];
+}
+
+export function HomepageClient({ shameLeaderboardData }: HomepageClientProps) {
   const [code, setCode] = useState("");
   const MAX_CODE_LENGTH = 2000;
   const isOverLimit = code.length > MAX_CODE_LENGTH;
@@ -42,9 +48,7 @@ export function HomepageClient() {
 
       <Metrics />
 
-      <Suspense fallback={<ShameLeaderboardSkeleton />}>
-        <ShameLeaderboardWithSuspense />
-      </Suspense>
+      <ShameLeaderboard data={shameLeaderboardData} />
     </main>
   );
 }

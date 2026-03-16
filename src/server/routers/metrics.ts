@@ -3,6 +3,28 @@ import { db } from "@/db";
 import { submissions } from "@/db/schema";
 import { baseProcedure, createTRPCRouter } from "../trpc";
 
+// Standalone function for server components to fetch shame leaderboard
+export async function getShameLeaderboard() {
+  const results = await db
+    .select({
+      id: submissions.id,
+      code: submissions.code,
+      language: submissions.language,
+      score: submissions.score,
+    })
+    .from(submissions)
+    .where(isNotNull(submissions.score))
+    .orderBy(asc(submissions.score))
+    .limit(3);
+
+  return results.map((item, index) => ({
+    rank: index + 1,
+    score: parseFloat(item.score as string) || 0,
+    code: item.code,
+    language: item.language,
+  }));
+}
+
 export const metricsRouter = createTRPCRouter({
   getHomepageMetrics: baseProcedure.query(async () => {
     const [allSubmissions, totalCountResult] = await Promise.all([
@@ -33,23 +55,6 @@ export const metricsRouter = createTRPCRouter({
   }),
 
   getShameLeaderboard: baseProcedure.query(async () => {
-    const results = await db
-      .select({
-        id: submissions.id,
-        code: submissions.code,
-        language: submissions.language,
-        score: submissions.score,
-      })
-      .from(submissions)
-      .where(isNotNull(submissions.score))
-      .orderBy(asc(submissions.score))
-      .limit(3);
-
-    return results.map((item, index) => ({
-      rank: index + 1,
-      score: parseFloat(item.score as string) || 0,
-      code: item.code,
-      language: item.language,
-    }));
+    return getShameLeaderboard();
   }),
 });
