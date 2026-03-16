@@ -47,3 +47,59 @@ src/
 ## Commit Messages
 Usar Conventional Commits:
 - `feat:`, `fix:`, `docs:`, `refactor:`, etc.
+
+## API & Data Fetching
+
+### tRPC
+Pasta: `src/server/` (backend) e `src/trpc/` (frontend/shared)
+
+### Estrutura tRPC
+```
+src/
+├── server/
+│   ├── index.ts       # Context creation
+│   ├── trpc.ts        # Base tRPC configuration
+│   └── routers/       # Route handlers
+│       ├── index.ts   # Main app router
+│       └── metrics.ts # Metrics router example
+├── trpc/
+│   ├── server.ts      # Caller for Server Components
+│   └── react.tsx      # React Provider (TRPCProvider)
+└── app/api/trpc/[trpc]/
+    └── route.ts       # API handler
+```
+
+### Padrões tRPC
+- Usar `createHydrationHelpers` ou `createCaller` para Server Components
+- Queries para leitura (ex: `getHomepageMetrics`)
+- Provider configurado no `layout.tsx` raiz
+
+### Client vs Server Components
+- **Server Components**: Queries diretas ao banco ou via tRPC caller
+- **Client Components** (`"use client"`): Queries via `trpc.*.useQuery()` do TanStack Query
+- Evitarfetching em Server Components com useEffect - usar Client Components
+
+## Animações
+
+### Number Flow
+Usar `@number-flow/react` (NÃO o pacote `number-flow` vanilla).
+
+```bash
+pnpm add @number-flow/react
+```
+
+### Uso
+```tsx
+import NumberFlow from "@number-flow/react";
+
+<NumberFlow
+  value={data?.value ?? 0}
+  transformTiming={{ duration: 400, easing: "ease-out" }}
+/>
+```
+
+### Loading States
+- Para componentes que carregam dados via client query (tRPC/TanStack Query):
+  - **preferencial**: Mostrar valor inicial (0 ou placeholder) e deixar a animação do número tratar a transição quando dados carregarem
+  - **evitar**: Skeletons/Suspense para dados numéricos que serão animados
+  - Suspense ainda pode ser usado para carregamento de UI complexa, mas não é necessário para métricas com animação
