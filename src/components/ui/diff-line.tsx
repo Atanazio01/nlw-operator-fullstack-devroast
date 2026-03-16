@@ -7,8 +7,8 @@ export const diffLineVariants = cva(
   {
     variants: {
       type: {
-        removed: "bg-[#EF4444] bg-opacity-10 text-text-secondary",
-        added: "bg-[#10B981] bg-opacity-10 text-text-primary",
+        removed: "bg-[#EF4444]/15 text-text-secondary",
+        added: "bg-[#10B981]/15 text-text-primary",
         context: "text-text-secondary",
       },
     },
