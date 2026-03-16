@@ -2,10 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import {
-  CodeBlock,
-  CodeBlockContentHighlighted,
-} from "@/components/ui/code-block";
+import { CodeBlockContentPlain } from "@/components/ui/code-block";
 import {
   LeaderboardRow,
   LeaderboardRowLanguage,
@@ -77,9 +74,11 @@ function ShameLeaderboardRow({
         <LeaderboardRowLanguage>{item.language}</LeaderboardRowLanguage>
       </LeaderboardRow>
       <div className="border-t border-border-primary bg-bg-page">
-        <CodeBlockContentHighlighted
+        <CodeBlockContentPlain
           code={expanded ? item.code : previewCode}
-          language={item.language}
+          className={
+            needsExpansion && !expanded ? "max-h-[100px] overflow-hidden" : ""
+          }
         />
       </div>
       {needsExpansion && (
