@@ -86,23 +86,6 @@ export default function RoastResultPage() {
 
   return (
     <main className="max-w-[1440px] mx-auto px-20 py-10 flex flex-col gap-10">
-      <nav className="flex items-center justify-between h-14 border-b border-border-primary">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="text-xl font-bold text-accent-green font-mono">
-            &gt;
-          </span>
-          <span className="text-[18px] font-medium text-text-primary font-mono">
-            devroast
-          </span>
-        </Link>
-        <Link
-          href="/leaderboard"
-          className="text-[13px] text-text-secondary font-mono hover:text-text-primary transition-colors"
-        >
-          leaderboard
-        </Link>
-      </nav>
-
       <section className="flex items-center gap-12">
         <ScoreRing score={result.score} size="lg" />
         <div className="flex flex-col gap-4 flex-1">
@@ -123,9 +106,9 @@ export default function RoastResultPage() {
             <span>{result.lines} lines</span>
           </div>
           <div className="flex items-center gap-3 pt-2">
-            <Button size="small" variant="outline">
-              share
-            </Button>
+            <button className="px-4 py-2 text-[12px] text-text-primary font-mono border border-border-primary hover:bg-neutral-800 transition-colors">
+              $ share_roast
+            </button>
           </div>
         </div>
       </section>
