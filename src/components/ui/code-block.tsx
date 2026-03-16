@@ -1,3 +1,4 @@
+import vesper from "@shikijs/themes/vesper";
 import { codeToHtml } from "shiki";
 
 export interface CodeBlockProps {
@@ -13,7 +14,7 @@ export async function CodeBlock({
 }: CodeBlockProps) {
   const html = await codeToHtml(code, {
     lang: language,
-    theme: "vesper",
+    theme: vesper,
   });
 
   const lines = code.split("\n");
