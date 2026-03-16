@@ -3,71 +3,40 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
+  CodeBlock,
+  CodeBlockContentHighlighted,
+} from "@/components/ui/code-block";
+import {
   LeaderboardRow,
-  LeaderboardRowCode,
   LeaderboardRowLanguage,
   LeaderboardRowRank,
   LeaderboardRowScore,
 } from "@/components/ui/leaderboard-row";
 import { trpc } from "@/trpc/react";
 
-// Simple code highlighter using shiki
-function CodeHighlighter({
-  code,
-  language,
-}: {
-  code: string;
-  language: string;
-}) {
-  return (
-    <div className="flex text-[11px] font-mono">
-      <div className="flex flex-col w-10 text-right pr-2 border-r border-border-primary text-text-tertiary">
-        {code.split("\n").map((_, i) => (
-          <span key={i}>{i + 1}</span>
-        ))}
-      </div>
-      <pre className="flex-1 pl-3 text-text-secondary overflow-x-auto">
-        {code}
-      </pre>
-    </div>
-  );
-}
-
 export function ShameLeaderboardSkeleton() {
   return (
-    <div className="w-full border border-border-primary">
-      <div className="flex items-center h-10 px-5 border-b border-border-primary bg-bg-surface">
-        <span className="w-12 text-[12px] text-text-tertiary font-mono">
-          rank
-        </span>
-        <span className="w-17.5 text-[12px] text-text-tertiary font-mono">
-          score
-        </span>
-        <span className="flex-1 text-[12px] text-text-tertiary font-mono">
-          code
-        </span>
-        <span className="w-24 text-[12px] text-text-tertiary font-mono">
-          lang
-        </span>
-      </div>
-
+    <div className="flex flex-col gap-2">
       {[1, 2, 3].map((i) => (
         <div
           key={i}
-          className="flex items-center h-12 px-5 border-b border-border-primary bg-bg-page animate-pulse"
+          className="border border-border-primary bg-bg-page animate-pulse"
         >
-          <span className="w-12 text-[12px] font-mono">
-            <span className="inline-block w-6 h-4 bg-neutral-800 rounded" />
-          </span>
-          <span className="w-17.5 text-[12px] font-mono">
-            <span className="inline-block w-10 h-4 bg-neutral-800 rounded" />
-          </span>
-          <span className="flex-1 text-[12px] font-mono">
-            <span className="inline-block w-32 h-4 bg-neutral-800 rounded" />
-          </span>
-          <span className="w-24 text-[12px] font-mono">
-            <span className="inline-block w-12 h-4 bg-neutral-800 rounded" />
-          </span>
+          <div className="flex items-center px-5 py-3 gap-3">
+            <span className="w-12 text-[13px] font-mono text-text-tertiary">
+              #{i}
+            </span>
+            <span className="w-16 text-[13px] font-mono text-text-tertiary">
+              0.0
+            </span>
+            <span className="flex-1 h-10 bg-neutral-800 rounded" />
+            <span className="w-20 text-[12px] font-mono text-text-tertiary">
+              javascript
+            </span>
+          </div>
+          <div className="border-t border-border-primary bg-bg-page">
+            <div className="h-20 bg-neutral-800" />
+          </div>
         </div>
       ))}
     </div>
@@ -86,37 +55,42 @@ function ShameLeaderboardRow({
 }) {
   const [expanded, setExpanded] = useState(false);
   const codeLines = item.code.split("\n");
-  const MAX_VISIBLE_LINES = 3;
+  const MAX_LINES = 3;
+  const needsExpansion = codeLines.length > MAX_LINES;
+  const previewCode = codeLines.slice(0, MAX_LINES).join("\n");
 
   return (
-    <div className="border-b border-border-primary">
-      {/* Main row with code preview */}
-      <div
-        className="flex items-center px-5 py-3 gap-3 hover:bg-bg-surface/50 cursor-pointer"
-        onClick={() => setExpanded(!expanded)}
-      >
-        <div className="flex items-center gap-3 flex-1 min-w-0">
-          <LeaderboardRowRank>#{item.rank}</LeaderboardRowRank>
-          <LeaderboardRowScore>{item.score.toFixed(1)}</LeaderboardRowScore>
-          <div className="flex-1 min-w-0">
-            <pre className="text-[12px] text-text-secondary font-mono truncate">
-              {codeLines.slice(0, MAX_VISIBLE_LINES).join("\n")}
-              {codeLines.length > MAX_VISIBLE_LINES ? "..." : ""}
-            </pre>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[11px] text-accent-green font-mono hover:text-accent-green/80 transition-colors">
-            {expanded ? "show less" : "show more"}
+    <div className="border border-border-primary bg-bg-page">
+      <LeaderboardRow variant="compact">
+        <div className="flex items-center gap-0">
+          <span className="text-[13px] text-text-tertiary">#</span>
+          <span className="text-[13px] text-accent-amber font-bold">
+            {item.rank}
           </span>
-          <LeaderboardRowLanguage>{item.language}</LeaderboardRowLanguage>
+          <span className="text-[13px] text-text-tertiary whitespace-nowrap ml-2">
+            score:{" "}
+            <span className="text-accent-red font-bold">
+              {item.score.toFixed(1)}
+            </span>
+          </span>
         </div>
+        <LeaderboardRowLanguage>{item.language}</LeaderboardRowLanguage>
+      </LeaderboardRow>
+      <div className="border-t border-border-primary bg-bg-page">
+        <CodeBlockContentHighlighted
+          code={expanded ? item.code : previewCode}
+          language={item.language}
+        />
       </div>
-
-      {/* Expandable code panel */}
-      {expanded && (
-        <div className="border-t border-border-primary bg-bg-page px-5 py-3">
-          <CodeHighlighter code={item.code} language={item.language} />
+      {needsExpansion && (
+        <div className="flex justify-end px-4 py-2 border-t border-border-primary">
+          <button
+            type="button"
+            onClick={() => setExpanded(!expanded)}
+            className="text-[11px] text-accent-green hover:text-accent-green/80 font-mono transition-colors"
+          >
+            {expanded ? "show less" : "show more"}
+          </button>
         </div>
       )}
     </div>
@@ -128,45 +102,14 @@ export function ShameLeaderboard() {
 
   if (!data || data.length === 0) {
     return (
-      <div className="w-full border border-border-primary">
-        <div className="flex items-center h-10 px-5 border-b border-border-primary bg-bg-surface">
-          <span className="w-12 text-[12px] text-text-tertiary font-mono">
-            rank
-          </span>
-          <span className="w-17.5 text-[12px] text-text-tertiary font-mono">
-            score
-          </span>
-          <span className="flex-1 text-[12px] text-text-tertiary font-mono">
-            code
-          </span>
-          <span className="w-24 text-[12px] text-text-tertiary font-mono">
-            lang
-          </span>
-        </div>
-        <div className="flex items-center justify-center h-24 text-[12px] text-text-tertiary font-mono">
-          no roasts yet
-        </div>
+      <div className="border border-border-primary bg-bg-page p-8 text-center text-text-tertiary font-mono">
+        no roasts yet
       </div>
     );
   }
 
   return (
-    <div className="w-full border border-border-primary">
-      <div className="flex items-center h-10 px-5 border-b border-border-primary bg-bg-surface">
-        <span className="w-12 text-[12px] text-text-tertiary font-mono">
-          rank
-        </span>
-        <span className="w-17.5 text-[12px] text-text-tertiary font-mono">
-          score
-        </span>
-        <span className="flex-1 text-[12px] text-text-tertiary font-mono">
-          code
-        </span>
-        <span className="w-24 text-[12px] text-text-tertiary font-mono">
-          lang
-        </span>
-      </div>
-
+    <div className="flex flex-col gap-2">
       {data.map((item) => (
         <ShameLeaderboardRow key={item.rank} item={item} />
       ))}
