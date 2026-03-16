@@ -1,24 +1,78 @@
-"use client";
-
 import Link from "next/link";
 import { useState } from "react";
-import { CodeBlock } from "@/components/ui/code-block";
+import { CodeBlockContentPlain } from "@/components/ui/code-block";
 import {
   LeaderboardRow,
   LeaderboardRowLanguage,
-  LeaderboardRowRank,
-  LeaderboardRowScore,
 } from "@/components/ui/leaderboard-row";
+
+export function ShameLeaderboardSkeleton() {
+  return (
+    <section className="w-full max-w-180 flex flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="text-[14px] font-bold text-accent-green font-mono">
+            {"//"}
+          </span>
+          <span className="text-[14px] font-bold text-text-primary font-mono">
+            shame_leaderboard
+          </span>
+        </div>
+        <Link
+          href="/leaderboard"
+          className="px-3 py-1.5 text-[12px] text-text-secondary font-mono border border-border-primary hover:bg-neutral-800 transition-colors"
+        >
+          $ view_all &gt;&gt;
+        </Link>
+      </div>
+
+      <p className="text-[13px] text-text-tertiary font-mono">
+        {"// the worst code on the internet, ranked by shame"}
+      </p>
+
+      <div className="flex flex-col gap-2">
+        {[1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="border border-border-primary bg-bg-page animate-pulse"
+          >
+            <div className="flex items-center px-5 py-3 gap-3">
+              <span className="w-12 text-[13px] font-mono text-text-tertiary">
+                #{i}
+              </span>
+              <span className="w-16 text-[13px] font-mono text-text-tertiary">
+                0.0
+              </span>
+              <span className="flex-1 h-10 bg-neutral-800 rounded" />
+              <span className="w-20 text-[12px] font-mono text-text-tertiary">
+                javascript
+              </span>
+            </div>
+            <div className="border-t border-border-primary bg-bg-page">
+              <div className="h-20 bg-neutral-800" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+interface ShameLeaderboardDataItem {
+  rank: number;
+  score: number;
+  code: string;
+  language: string;
+}
+
+interface ShameLeaderboardProps {
+  data: ShameLeaderboardDataItem[];
+}
 
 function ShameLeaderboardClientRow({
   item,
 }: {
-  item: {
-    rank: number;
-    score: number;
-    code: string;
-    language: string;
-  };
+  item: ShameLeaderboardDataItem;
 }) {
   const [expanded, setExpanded] = useState(false);
   const codeLines = item.code.split("\n");
@@ -44,10 +98,11 @@ function ShameLeaderboardClientRow({
         <LeaderboardRowLanguage>{item.language}</LeaderboardRowLanguage>
       </LeaderboardRow>
       <div className="border-t border-border-primary bg-bg-page">
-        <CodeBlock
+        <CodeBlockContentPlain
           code={expanded ? item.code : previewCode}
-          language={item.language}
-          className="rounded-none"
+          className={
+            needsExpansion && !expanded ? "max-h-[100px] overflow-hidden" : ""
+          }
         />
       </div>
       {needsExpansion && (
@@ -65,11 +120,7 @@ function ShameLeaderboardClientRow({
   );
 }
 
-export function ShameLeaderboard({
-  data,
-}: {
-  data: { rank: number; score: number; code: string; language: string }[];
-}) {
+export function ShameLeaderboard({ data }: ShameLeaderboardProps) {
   if (!data || data.length === 0) {
     return (
       <section className="w-full max-w-180 flex flex-col gap-2">
