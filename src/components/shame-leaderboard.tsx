@@ -6,57 +6,33 @@ import {
   LeaderboardRowRank,
   LeaderboardRowScore,
 } from "@/components/ui/leaderboard-row";
-import { ShameLeaderboardEntryClient } from "./shame-leaderboard-entry-client";
 
 export function ShameLeaderboardSkeleton() {
   return (
-    <section className="w-full max-w-180 flex flex-col gap-2">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-[14px] font-bold text-accent-green font-mono">
-            {"//"}
-          </span>
-          <span className="text-[14px] font-bold text-text-primary font-mono">
-            shame_leaderboard
-          </span>
-        </div>
-        <Link
-          href="/leaderboard"
-          className="px-3 py-1.5 text-[12px] text-text-secondary font-mono border border-border-primary hover:bg-neutral-800 transition-colors"
+    <div className="flex flex-col gap-2">
+      {[1, 2, 3].map((i) => (
+        <div
+          key={i}
+          className="border border-border-primary bg-bg-page animate-pulse"
         >
-          $ view_all &gt;&gt;
-        </Link>
-      </div>
-
-      <p className="text-[13px] text-text-tertiary font-mono">
-        {"// the worst code on the internet, ranked by shame"}
-      </p>
-
-      <div className="flex flex-col gap-2">
-        {[1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className="border border-border-primary bg-bg-page animate-pulse"
-          >
-            <div className="flex items-center px-5 py-3 gap-3">
-              <span className="w-12 text-[13px] font-mono text-text-tertiary">
-                #{i}
-              </span>
-              <span className="w-16 text-[13px] font-mono text-text-tertiary">
-                0.0
-              </span>
-              <span className="flex-1 h-10 bg-neutral-800 rounded" />
-              <span className="w-20 text-[12px] font-mono text-text-tertiary">
-                javascript
-              </span>
-            </div>
-            <div className="border-t border-border-primary bg-bg-page">
-              <div className="h-20 bg-neutral-800" />
-            </div>
+          <div className="flex items-center px-5 py-3 gap-3">
+            <span className="w-12 text-[13px] font-mono text-text-tertiary">
+              #{i}
+            </span>
+            <span className="w-16 text-[13px] font-mono text-text-tertiary">
+              0.0
+            </span>
+            <span className="flex-1 h-10 bg-neutral-800 rounded" />
+            <span className="w-20 text-[12px] font-mono text-text-tertiary">
+              javascript
+            </span>
           </div>
-        ))}
-      </div>
-    </section>
+          <div className="border-t border-border-primary bg-bg-page">
+            <div className="h-20 bg-neutral-800" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -71,7 +47,53 @@ interface ShameLeaderboardProps {
   data: ShameLeaderboardDataItem[];
 }
 
-// Server-side component that uses CodeBlock (async is fine for Server Components)
+// Server Component that renders the code block with syntax highlighting
+async function CodeBlockWithPreview({
+  code,
+  language,
+}: {
+  code: string;
+  language: string;
+}) {
+  return <CodeBlock code={code} language={language} className="rounded-none" />;
+}
+
+// Server Component that handles the collapsible logic
+async function ShameLeaderboardItem({
+  item,
+}: {
+  item: ShameLeaderboardDataItem;
+}) {
+  const codeLines = item.code.split("\n");
+  const MAX_LINES = 3;
+  const needsExpansion = codeLines.length > MAX_LINES;
+  const previewCode = codeLines.slice(0, MAX_LINES).join("\n");
+
+  return (
+    <div className="border border-border-primary bg-bg-page">
+      <LeaderboardRow variant="compact">
+        <div className="flex items-center gap-0">
+          <span className="text-[13px] text-text-tertiary">#</span>
+          <span className="text-[13px] text-accent-amber font-bold">
+            {item.rank}
+          </span>
+          <span className="text-[13px] text-text-tertiary whitespace-nowrap ml-2">
+            score:{" "}
+            <span className="text-accent-red font-bold">
+              {item.score.toFixed(1)}
+            </span>
+          </span>
+        </div>
+        <LeaderboardRowLanguage>{item.language}</LeaderboardRowLanguage>
+      </LeaderboardRow>
+      <div className="border-t border-border-primary bg-bg-page">
+        {/* Always render full code with syntax highlighting */}
+        <CodeBlockWithPreview code={item.code} language={item.language} />
+      </div>
+    </div>
+  );
+}
+
 export async function ShameLeaderboard({ data }: ShameLeaderboardProps) {
   if (!data || data.length === 0) {
     return (
@@ -129,7 +151,7 @@ export async function ShameLeaderboard({ data }: ShameLeaderboardProps) {
 
       <div className="flex flex-col gap-2">
         {data.map((item) => (
-          <ShameLeaderboardEntry key={item.rank} item={item} />
+          <ShameLeaderboardItem key={item.rank} item={item} />
         ))}
       </div>
 
@@ -145,26 +167,3 @@ export async function ShameLeaderboard({ data }: ShameLeaderboardProps) {
     </section>
   );
 }
-
-// Server Component for individual entry - can use CodeBlock (async)
-async function ShameLeaderboardEntry({
-  item,
-}: {
-  item: ShameLeaderboardDataItem;
-}) {
-  const codeLines = item.code.split("\n");
-  const MAX_LINES = 3;
-  const needsExpansion = codeLines.length > MAX_LINES;
-  const previewCode = codeLines.slice(0, MAX_LINES).join("\n");
-
-  return (
-    <ShameLeaderboardEntryClient
-      item={item}
-      previewCode={previewCode}
-      needsExpansion={needsExpansion}
-    />
-  );
-}
-
-// Client component for collapsible behavior
-// "use client" - must be at top, so we use a separate file
