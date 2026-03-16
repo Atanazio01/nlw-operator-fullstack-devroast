@@ -32,7 +32,7 @@ Pasta: `src/components/ui/`
 ### Padrões Obrigatórios
 1. **Named exports** - nunca default exports
 2. **cva** - para variantes (não usar twMerge manualmente)
-3. **Compound Components** - para componentes com partes internas (AnalysisCard, LeaderboardRow)
+3. **Compound Components** - para componentes com partes internas
 4. **forwardRef** - para permitir ref ao elemento DOM
 5. **Extender props nativas** - via HTMLAttributes
 
@@ -41,12 +41,7 @@ Pasta: `src/components/ui/`
 src/
 ├── app/                    # Next.js App Router
 ├── components/ui/          # Componentes reutilizáveis
-│   ├── button.tsx
-│   ├── analysis-card.tsx   # Compound component
-│   ├── leaderboard-row.tsx # Compound component
-│   └── ...
-└── lib/                    # Utilitários
-    └── utils.ts            # cn() function
+└── lib/                   # Utilitários
 ```
 
 ## Commit Messages
