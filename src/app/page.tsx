@@ -27,7 +27,7 @@ export default function Home() {
   ];
 
   return (
-    <main className="max-w-[1440px] mx-auto px-8 py-4 flex flex-col items-center gap-3">
+    <main className="max-w-360 mx-auto px-8 py-4 flex flex-col items-center gap-3">
       <div className="flex flex-col gap-1 items-start">
         <h1 className="flex items-center gap-2 text-[24px] font-bold font-mono">
           <span className="text-accent-green">&gt;</span>
@@ -44,7 +44,7 @@ export default function Home() {
 
       <CodeEditor value={code} onChange={setCode} />
 
-      <div className="w-full max-w-[560px] flex items-center justify-between">
+      <div className="w-full max-w-140 flex items-center justify-between">
         <Toggle label="roast mode" />
         <Button size="small" disabled={!code.trim()}>
           roast_my_code
@@ -57,7 +57,7 @@ export default function Home() {
         <span>avg score: 4.2/10</span>
       </div>
 
-      <section className="w-full max-w-[720px] flex flex-col gap-2">
+      <section className="w-full max-w-180 flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-[14px] font-bold text-accent-green font-mono">
@@ -84,7 +84,7 @@ export default function Home() {
             <span className="w-12 text-[12px] text-text-tertiary font-mono">
               rank
             </span>
-            <span className="w-[70px] text-[12px] text-text-tertiary font-mono">
+            <span className="w-17.5 text-[12px] text-text-tertiary font-mono">
               score
             </span>
             <span className="flex-1 text-[12px] text-text-tertiary font-mono">
