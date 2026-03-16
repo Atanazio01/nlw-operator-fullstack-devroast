@@ -3,6 +3,7 @@ import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 import { Navbar } from "@/components/ui/navbar";
+import { TRPCProvider } from "@/trpc/react";
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
@@ -24,8 +25,10 @@ export default function RootLayout({
       <body
         className={`${jetbrainsMono.variable} font-sans antialiased bg-bg-page min-h-screen`}
       >
-        <Navbar />
-        {children}
+        <TRPCProvider>
+          <Navbar />
+          {children}
+        </TRPCProvider>
       </body>
     </html>
   );

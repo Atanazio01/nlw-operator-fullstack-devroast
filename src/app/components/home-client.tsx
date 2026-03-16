@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-
+import { Metrics } from "@/components/metrics";
 import { Button } from "@/components/ui/button";
 import { CodeEditor } from "@/components/ui/code-editor";
 import {
@@ -21,21 +21,13 @@ interface HomepageClientProps {
     code: string;
     language: string;
   }[];
-  initialTotalCount: number;
-  initialAvgScore: number;
 }
 
-export function HomepageClient({
-  initialLeaderboard,
-  initialTotalCount,
-  initialAvgScore,
-}: HomepageClientProps) {
+export function HomepageClient({ initialLeaderboard }: HomepageClientProps) {
   const [code, setCode] = useState("");
   const MAX_CODE_LENGTH = 2000;
   const isOverLimit = code.length > MAX_CODE_LENGTH;
   const leaderboardData = initialLeaderboard;
-  const totalCount = initialTotalCount;
-  const avgScore = initialAvgScore;
 
   return (
     <main className="max-w-360 mx-auto px-8 py-4 flex flex-col items-center gap-3">
@@ -62,11 +54,7 @@ export function HomepageClient({
         </Button>
       </div>
 
-      <div className="flex justify-center gap-4 text-[11px] text-text-tertiary font-mono">
-        <span>{totalCount} codes roasted</span>
-        <span>·</span>
-        <span>avg score: {avgScore.toFixed(1)}/10</span>
-      </div>
+      <Metrics />
 
       <section className="w-full max-w-180 flex flex-col gap-2">
         <div className="flex items-center justify-between">
@@ -117,7 +105,7 @@ export function HomepageClient({
         </div>
 
         <p className="text-center text-[11px] text-text-tertiary font-mono py-2">
-          showing top 3 of {totalCount} ·{" "}
+          showing top 3 ·{" "}
           <Link
             href="/leaderboard"
             className="text-text-secondary hover:text-text-primary transition-colors"

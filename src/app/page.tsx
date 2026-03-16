@@ -1,16 +1,8 @@
-import {
-  getAverageScore,
-  getLeaderboard,
-  getSubmissionCount,
-} from "@/db/queries";
+import { getLeaderboard } from "@/db/queries";
 import { HomepageClient } from "./components/home-client";
 
 async function getHomepageData() {
-  const [leaderboard, totalCount, avgScore] = await Promise.all([
-    getLeaderboard(3),
-    getSubmissionCount(),
-    getAverageScore(),
-  ]);
+  const leaderboard = await getLeaderboard(3);
 
   return {
     leaderboard: leaderboard.map((item, index) => ({
@@ -19,19 +11,11 @@ async function getHomepageData() {
       code: item.code,
       language: item.language,
     })),
-    totalCount,
-    avgScore,
   };
 }
 
 export default async function HomePage() {
-  const { leaderboard, totalCount, avgScore } = await getHomepageData();
+  const { leaderboard } = await getHomepageData();
 
-  return (
-    <HomepageClient
-      initialLeaderboard={leaderboard}
-      initialTotalCount={totalCount}
-      initialAvgScore={avgScore}
-    />
-  );
+  return <HomepageClient initialLeaderboard={leaderboard} />;
 }
