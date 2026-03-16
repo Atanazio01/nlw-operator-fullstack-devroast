@@ -1,6 +1,9 @@
 "use client";
 
+import { Collapsible } from "@base-ui/react/collapsible";
 import Link from "next/link";
+import { useState } from "react";
+import { CodeBlockContentPlain } from "@/components/ui/code-block";
 import {
   LeaderboardRow,
   LeaderboardRowCode,
@@ -51,6 +54,48 @@ export function ShameLeaderboardSkeleton() {
   );
 }
 
+function ShameLeaderboardRow({
+  item,
+}: {
+  item: {
+    rank: number;
+    score: number;
+    code: string;
+    language: string;
+  };
+}) {
+  const [open, setOpen] = useState(false);
+  const codeLines = item.code.split("\n");
+  const MAX_VISIBLE_LINES = 3;
+  const needsExpansion = codeLines.length > MAX_VISIBLE_LINES;
+
+  return (
+    <Collapsible.Root open={open} onOpenChange={setOpen}>
+      <LeaderboardRow>
+        <Collapsible.Trigger className="flex items-center gap-3 flex-1 cursor-pointer hover:opacity-80 transition-opacity">
+          <LeaderboardRowRank>#{item.rank}</LeaderboardRowRank>
+          <LeaderboardRowScore>{item.score.toFixed(1)}</LeaderboardRowScore>
+          <LeaderboardRowCode className="truncate">
+            {needsExpansion
+              ? codeLines.slice(0, MAX_VISIBLE_LINES).join("\n") + "..."
+              : item.code}
+          </LeaderboardRowCode>
+        </Collapsible.Trigger>
+        <LeaderboardRowLanguage>{item.language}</LeaderboardRowLanguage>
+      </LeaderboardRow>
+
+      <Collapsible.Panel>
+        <div className="border-t border-border-primary bg-bg-page">
+          <CodeBlockContentPlain
+            code={item.code}
+            className="max-h-[200px] overflow-auto"
+          />
+        </div>
+      </Collapsible.Panel>
+    </Collapsible.Root>
+  );
+}
+
 export function ShameLeaderboard() {
   const { data } = trpc.metrics.getShameLeaderboard.useQuery();
 
@@ -96,12 +141,7 @@ export function ShameLeaderboard() {
       </div>
 
       {data.map((item) => (
-        <LeaderboardRow key={item.rank}>
-          <LeaderboardRowRank>#{item.rank}</LeaderboardRowRank>
-          <LeaderboardRowScore>{item.score.toFixed(1)}</LeaderboardRowScore>
-          <LeaderboardRowCode>{item.code}</LeaderboardRowCode>
-          <LeaderboardRowLanguage>{item.language}</LeaderboardRowLanguage>
-        </LeaderboardRow>
+        <ShameLeaderboardRow key={item.rank} item={item} />
       ))}
     </div>
   );
