@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import { CodeBlock } from "@/components/ui/code-block";
 import {
   LeaderboardRow,
@@ -47,54 +50,7 @@ interface ShameLeaderboardProps {
   data: ShameLeaderboardDataItem[];
 }
 
-// Server Component that renders the code block with syntax highlighting
-async function CodeBlockWithPreview({
-  code,
-  language,
-}: {
-  code: string;
-  language: string;
-}) {
-  return <CodeBlock code={code} language={language} className="rounded-none" />;
-}
-
-// Server Component that handles the collapsible logic
-async function ShameLeaderboardItem({
-  item,
-}: {
-  item: ShameLeaderboardDataItem;
-}) {
-  const codeLines = item.code.split("\n");
-  const MAX_LINES = 3;
-  const needsExpansion = codeLines.length > MAX_LINES;
-  const previewCode = codeLines.slice(0, MAX_LINES).join("\n");
-
-  return (
-    <div className="border border-border-primary bg-bg-page">
-      <LeaderboardRow variant="compact">
-        <div className="flex items-center gap-0">
-          <span className="text-[13px] text-text-tertiary">#</span>
-          <span className="text-[13px] text-accent-amber font-bold">
-            {item.rank}
-          </span>
-          <span className="text-[13px] text-text-tertiary whitespace-nowrap ml-2">
-            score:{" "}
-            <span className="text-accent-red font-bold">
-              {item.score.toFixed(1)}
-            </span>
-          </span>
-        </div>
-        <LeaderboardRowLanguage>{item.language}</LeaderboardRowLanguage>
-      </LeaderboardRow>
-      <div className="border-t border-border-primary bg-bg-page">
-        {/* Always render full code with syntax highlighting */}
-        <CodeBlockWithPreview code={item.code} language={item.language} />
-      </div>
-    </div>
-  );
-}
-
-export async function ShameLeaderboard({ data }: ShameLeaderboardProps) {
+export function ShameLeaderboard({ data }: ShameLeaderboardProps) {
   if (!data || data.length === 0) {
     return (
       <section className="w-full max-w-180 flex flex-col gap-2">
@@ -165,5 +121,59 @@ export async function ShameLeaderboard({ data }: ShameLeaderboardProps) {
         </Link>
       </p>
     </section>
+  );
+}
+
+function ShameLeaderboardItem({ item }: { item: ShameLeaderboardDataItem }) {
+  const [expanded, setExpanded] = useState(false);
+  const codeLines = item.code.split("\n");
+  const MAX_LINES = 3;
+  const needsExpansion = codeLines.length > MAX_LINES;
+  const previewCode = codeLines.slice(0, MAX_LINES).join("\n");
+
+  return (
+    <div className="border border-border-primary bg-bg-page">
+      <LeaderboardRow variant="compact">
+        <div className="flex items-center gap-0">
+          <span className="text-[13px] text-text-tertiary">#</span>
+          <span className="text-[13px] text-accent-amber font-bold">
+            {item.rank}
+          </span>
+          <span className="text-[13px] text-text-tertiary whitespace-nowrap ml-2">
+            score:{" "}
+            <span className="text-accent-red font-bold">
+              {item.score.toFixed(1)}
+            </span>
+          </span>
+        </div>
+        <LeaderboardRowLanguage>{item.language}</LeaderboardRowLanguage>
+      </LeaderboardRow>
+      <div className="border-t border-border-primary bg-bg-page">
+        {needsExpansion && !expanded ? (
+          <CodeBlock
+            code={previewCode}
+            language={item.language}
+            className="rounded-none"
+          />
+        ) : (
+          <CodeBlock
+            code={item.code}
+            language={item.language}
+            className="rounded-none"
+          />
+        )}
+      </div>
+      {needsExpansion && (
+        <div className="flex justify-end px-4 py-2 border-t border-border-primary">
+          <button
+            type="button"
+            onClick={() => setExpanded(!expanded)}
+            className="text-[11px] text-accent-green hover:text-accent-green/80 font-mono transition-colors"
+          >
+            {expanded ? "show less" : "show more"}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
