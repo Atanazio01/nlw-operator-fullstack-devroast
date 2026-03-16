@@ -1,17 +1,16 @@
-import { isNotNull } from "drizzle-orm";
-import { z } from "zod";
+import { asc, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import { submissions } from "@/db/schema";
 import { baseProcedure, createTRPCRouter } from "../trpc";
 
 export const metricsRouter = createTRPCRouter({
   getHomepageMetrics: baseProcedure.query(async () => {
-    const allSubmissions = await db
-      .select()
-      .from(submissions)
-      .where(isNotNull(submissions.score));
+    const [allSubmissions, totalCountResult] = await Promise.all([
+      db.select().from(submissions).where(isNotNull(submissions.score)),
+      db.select({ count: submissions.id }).from(submissions),
+    ]);
 
-    const totalCount = allSubmissions.length;
+    const totalCount = totalCountResult.length;
 
     if (totalCount === 0) {
       return {
@@ -31,5 +30,26 @@ export const metricsRouter = createTRPCRouter({
       totalCount,
       avgScore: Math.round(avgScore * 10) / 10,
     };
+  }),
+
+  getShameLeaderboard: baseProcedure.query(async () => {
+    const results = await db
+      .select({
+        id: submissions.id,
+        code: submissions.code,
+        language: submissions.language,
+        score: submissions.score,
+      })
+      .from(submissions)
+      .where(isNotNull(submissions.score))
+      .orderBy(asc(submissions.score))
+      .limit(3);
+
+    return results.map((item, index) => ({
+      rank: index + 1,
+      score: parseFloat(item.score as string) || 0,
+      code: item.code,
+      language: item.language,
+    }));
   }),
 });

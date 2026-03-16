@@ -74,6 +74,21 @@ src/
 - Queries para leitura (ex: `getHomepageMetrics`)
 - Provider configurado no `layout.tsx` raiz
 
+### Queries Paralelas
+Sempre que possível, executar múltiplas queries em paralelo usando `Promise.all`:
+
+```typescript
+// ✅ Bom - executa em paralelo
+const [users, posts] = await Promise.all([
+  db.select().from(usersTable),
+  db.select().from(postsTable),
+]);
+
+// ❌ Ruim - executa sequencialmente
+const users = await db.select().from(usersTable);
+const posts = await db.select().from(postsTable);
+```
+
 ### Client vs Server Components
 - **Server Components**: Queries diretas ao banco ou via tRPC caller
 - **Client Components** (`"use client"`): Queries via `trpc.*.useQuery()` do TanStack Query
