@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { useState } from "react";
-import { CodeBlockContentPlain } from "@/components/ui/code-block";
+import { CodeBlock } from "@/components/ui/code-block";
 import {
   LeaderboardRow,
   LeaderboardRowLanguage,
+  LeaderboardRowRank,
+  LeaderboardRowScore,
 } from "@/components/ui/leaderboard-row";
+import { ShameLeaderboardEntryClient } from "./shame-leaderboard-entry-client";
 
 export function ShameLeaderboardSkeleton() {
   return (
@@ -69,58 +71,8 @@ interface ShameLeaderboardProps {
   data: ShameLeaderboardDataItem[];
 }
 
-function ShameLeaderboardClientRow({
-  item,
-}: {
-  item: ShameLeaderboardDataItem;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const codeLines = item.code.split("\n");
-  const MAX_LINES = 3;
-  const needsExpansion = codeLines.length > MAX_LINES;
-  const previewCode = codeLines.slice(0, MAX_LINES).join("\n");
-
-  return (
-    <div className="border border-border-primary bg-bg-page">
-      <LeaderboardRow variant="compact">
-        <div className="flex items-center gap-0">
-          <span className="text-[13px] text-text-tertiary">#</span>
-          <span className="text-[13px] text-accent-amber font-bold">
-            {item.rank}
-          </span>
-          <span className="text-[13px] text-text-tertiary whitespace-nowrap ml-2">
-            score:{" "}
-            <span className="text-accent-red font-bold">
-              {item.score.toFixed(1)}
-            </span>
-          </span>
-        </div>
-        <LeaderboardRowLanguage>{item.language}</LeaderboardRowLanguage>
-      </LeaderboardRow>
-      <div className="border-t border-border-primary bg-bg-page">
-        <CodeBlockContentPlain
-          code={expanded ? item.code : previewCode}
-          className={
-            needsExpansion && !expanded ? "max-h-[100px] overflow-hidden" : ""
-          }
-        />
-      </div>
-      {needsExpansion && (
-        <div className="flex justify-end px-4 py-2 border-t border-border-primary">
-          <button
-            type="button"
-            onClick={() => setExpanded(!expanded)}
-            className="text-[11px] text-accent-green hover:text-accent-green/80 font-mono transition-colors"
-          >
-            {expanded ? "show less" : "show more"}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function ShameLeaderboard({ data }: ShameLeaderboardProps) {
+// Server-side component that uses CodeBlock (async is fine for Server Components)
+export async function ShameLeaderboard({ data }: ShameLeaderboardProps) {
   if (!data || data.length === 0) {
     return (
       <section className="w-full max-w-180 flex flex-col gap-2">
@@ -177,7 +129,7 @@ export function ShameLeaderboard({ data }: ShameLeaderboardProps) {
 
       <div className="flex flex-col gap-2">
         {data.map((item) => (
-          <ShameLeaderboardClientRow key={item.rank} item={item} />
+          <ShameLeaderboardEntry key={item.rank} item={item} />
         ))}
       </div>
 
@@ -193,3 +145,26 @@ export function ShameLeaderboard({ data }: ShameLeaderboardProps) {
     </section>
   );
 }
+
+// Server Component for individual entry - can use CodeBlock (async)
+async function ShameLeaderboardEntry({
+  item,
+}: {
+  item: ShameLeaderboardDataItem;
+}) {
+  const codeLines = item.code.split("\n");
+  const MAX_LINES = 3;
+  const needsExpansion = codeLines.length > MAX_LINES;
+  const previewCode = codeLines.slice(0, MAX_LINES).join("\n");
+
+  return (
+    <ShameLeaderboardEntryClient
+      item={item}
+      previewCode={previewCode}
+      needsExpansion={needsExpansion}
+    />
+  );
+}
+
+// Client component for collapsible behavior
+// "use client" - must be at top, so we use a separate file
