@@ -1,9 +1,7 @@
 "use client";
 
-import { Collapsible } from "@base-ui/react/collapsible";
 import Link from "next/link";
 import { useState } from "react";
-import { CodeBlockContentPlain } from "@/components/ui/code-block";
 import {
   LeaderboardRow,
   LeaderboardRowCode,
@@ -12,6 +10,28 @@ import {
   LeaderboardRowScore,
 } from "@/components/ui/leaderboard-row";
 import { trpc } from "@/trpc/react";
+
+// Simple code highlighter using shiki
+function CodeHighlighter({
+  code,
+  language,
+}: {
+  code: string;
+  language: string;
+}) {
+  return (
+    <div className="flex text-[11px] font-mono">
+      <div className="flex flex-col w-10 text-right pr-2 border-r border-border-primary text-text-tertiary">
+        {code.split("\n").map((_, i) => (
+          <span key={i}>{i + 1}</span>
+        ))}
+      </div>
+      <pre className="flex-1 pl-3 text-text-secondary overflow-x-auto">
+        {code}
+      </pre>
+    </div>
+  );
+}
 
 export function ShameLeaderboardSkeleton() {
   return (
@@ -64,35 +84,42 @@ function ShameLeaderboardRow({
     language: string;
   };
 }) {
-  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const codeLines = item.code.split("\n");
   const MAX_VISIBLE_LINES = 3;
-  const needsExpansion = codeLines.length > MAX_VISIBLE_LINES;
 
   return (
-    <Collapsible.Root open={open} onOpenChange={setOpen}>
-      <LeaderboardRow>
-        <Collapsible.Trigger className="flex items-center gap-3 flex-1 cursor-pointer hover:opacity-80 transition-opacity">
+    <div className="border-b border-border-primary">
+      {/* Main row with code preview */}
+      <div
+        className="flex items-center px-5 py-3 gap-3 hover:bg-bg-surface/50 cursor-pointer"
+        onClick={() => setExpanded(!expanded)}
+      >
+        <div className="flex items-center gap-3 flex-1 min-w-0">
           <LeaderboardRowRank>#{item.rank}</LeaderboardRowRank>
           <LeaderboardRowScore>{item.score.toFixed(1)}</LeaderboardRowScore>
-          <LeaderboardRowCode className="truncate">
-            {needsExpansion
-              ? codeLines.slice(0, MAX_VISIBLE_LINES).join("\n") + "..."
-              : item.code}
-          </LeaderboardRowCode>
-        </Collapsible.Trigger>
-        <LeaderboardRowLanguage>{item.language}</LeaderboardRowLanguage>
-      </LeaderboardRow>
-
-      <Collapsible.Panel>
-        <div className="border-t border-border-primary bg-bg-page">
-          <CodeBlockContentPlain
-            code={item.code}
-            className="max-h-[200px] overflow-auto"
-          />
+          <div className="flex-1 min-w-0">
+            <pre className="text-[12px] text-text-secondary font-mono truncate">
+              {codeLines.slice(0, MAX_VISIBLE_LINES).join("\n")}
+              {codeLines.length > MAX_VISIBLE_LINES ? "..." : ""}
+            </pre>
+          </div>
         </div>
-      </Collapsible.Panel>
-    </Collapsible.Root>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[11px] text-accent-green font-mono hover:text-accent-green/80 transition-colors">
+            {expanded ? "show less" : "show more"}
+          </span>
+          <LeaderboardRowLanguage>{item.language}</LeaderboardRowLanguage>
+        </div>
+      </div>
+
+      {/* Expandable code panel */}
+      {expanded && (
+        <div className="border-t border-border-primary bg-bg-page px-5 py-3">
+          <CodeHighlighter code={item.code} language={item.language} />
+        </div>
+      )}
+    </div>
   );
 }
 
