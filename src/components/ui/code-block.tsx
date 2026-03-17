@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { codeToHtml } from "shiki";
 import { cn } from "@/lib/utils";
 
@@ -57,19 +60,24 @@ function CodeBlockContentPlain({
   );
 }
 
-async function CodeBlockContentHighlighted({
+function CodeBlockContentHighlighted({
   code,
   language = "javascript",
   className,
 }: CodeBlockProps) {
-  const html = await codeToHtml(code, {
-    lang: language,
-    theme: "vesper",
-  });
-
+  const [highlightedHtml, setHighlightedHtml] = useState<string | null>(null);
   const lines = code.split("\n");
 
-  const codeContent = html.match(/<code[^>]*>([\s\S]*)<\/code>/)?.[1] || html;
+  useEffect(() => {
+    let cancelled = false;
+    codeToHtml(code, { lang: language, theme: "vesper" }).then((html) => {
+      if (!cancelled) {
+        const content = html.match(/<code[^>]*>([\s\S]*)<\/code>/)?.[1] || html;
+        setHighlightedHtml(content);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [code, language]);
 
   return (
     <div className={cn("flex", className)}>
@@ -81,11 +89,17 @@ async function CodeBlockContentHighlighted({
           </span>
         ))}
       </div>
-      <div
-        className="flex-1 overflow-x-auto p-3 text-[13px] font-mono"
-        // biome-ignore lint: shiki returns safe HTML
-        dangerouslySetInnerHTML={{ __html: codeContent }}
-      />
+      {highlightedHtml ? (
+        <div
+          className="flex-1 overflow-x-auto p-3 text-[13px] font-mono whitespace-pre"
+          // biome-ignore lint: shiki returns safe HTML
+          dangerouslySetInnerHTML={{ __html: highlightedHtml }}
+        />
+      ) : (
+        <div className="flex-1 overflow-x-auto p-3 text-[13px] text-text-secondary font-mono whitespace-pre">
+          {code}
+        </div>
+      )}
     </div>
   );
 }
@@ -109,7 +123,7 @@ function CodeBlockRoot({
   );
 }
 
-export async function CodeBlock({
+export function CodeBlock({
   code,
   language = "javascript",
   filename,

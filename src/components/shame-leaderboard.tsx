@@ -50,8 +50,7 @@ interface ShameLeaderboardProps {
   data: ShameLeaderboardDataItem[];
 }
 
-// Server Component that handles data fetching and rendering
-export async function ShameLeaderboard({ data }: ShameLeaderboardProps) {
+export function ShameLeaderboard({ data }: ShameLeaderboardProps) {
   if (!data || data.length === 0) {
     return (
       <section className="w-full max-w-180 flex flex-col gap-2">
