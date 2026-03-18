@@ -7,9 +7,9 @@ export const diffLineVariants = cva(
   {
     variants: {
       type: {
-        removed: "bg-[#EF4444]/15 text-text-secondary",
-        added: "bg-[#10B981]/15 text-text-primary",
-        context: "text-text-secondary",
+        removed: "bg-[#EF4444]/8",
+        added: "bg-[#10B981]/8",
+        context: "",
       },
     },
   },
@@ -35,13 +35,23 @@ function DiffLine({ className, type, code, ...props }: DiffLineProps) {
     context: " ",
   };
 
+  const codeColors: Record<NonNullable<DiffLineProps["type"]>, string> = {
+    removed: "text-accent-red",
+    added: "text-accent-green",
+    context: "text-text-secondary",
+  };
+
   return (
     <div className={diffLineVariants({ type, className })} {...props}>
-      <span className={prefixColors[type]}>{prefixes[type]}</span>
       <span
-        className={cn(
-          type === "added" ? "text-text-primary" : "text-text-secondary",
-        )}
+        className={cn(prefixColors[type], "w-5 text-right shrink-0")}
+        style={{ fontFamily: "JetBrains Mono, monospace" }}
+      >
+        {prefixes[type]}
+      </span>
+      <span
+        className={cn(codeColors[type])}
+        style={{ fontFamily: "JetBrains Mono, monospace" }}
       >
         {code}
       </span>

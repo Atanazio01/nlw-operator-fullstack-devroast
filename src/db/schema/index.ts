@@ -47,6 +47,7 @@ export const submissions = pgTable("submissions", {
   language: languageEnum("language").notNull().default("javascript"),
   roastMode: boolean("roast_mode").notNull().default(false),
   score: decimal("score", { precision: 3, scale: 1 }),
+  lineCount: integer("line_count"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -57,6 +58,7 @@ export const analyses = pgTable("analyses", {
     .notNull(),
   status: analysisStatusEnum("status").notNull().default("pending"),
   summary: text("summary"),
+  fixedCode: text("fixed_code"),
   processingTimeMs: integer("processing_time_ms"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

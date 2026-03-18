@@ -1,10 +1,14 @@
 import { asc, isNotNull } from "drizzle-orm";
+import { cacheLife } from "next/cache";
 import { db } from "@/db";
 import { submissions } from "@/db/schema";
 import { baseProcedure, createTRPCRouter } from "../trpc";
 
 // Standalone function for server components to fetch shame leaderboard
 export async function getShameLeaderboard() {
+  "use cache";
+  cacheLife("hourly");
+
   const results = await db
     .select({
       id: submissions.id,
@@ -16,6 +20,30 @@ export async function getShameLeaderboard() {
     .where(isNotNull(submissions.score))
     .orderBy(asc(submissions.score))
     .limit(3);
+
+  return results.map((item, index) => ({
+    rank: index + 1,
+    score: parseFloat(item.score as string) || 0,
+    code: item.code,
+    language: item.language,
+  }));
+}
+
+export async function getLeaderboard() {
+  "use cache";
+  cacheLife("hourly");
+
+  const results = await db
+    .select({
+      id: submissions.id,
+      code: submissions.code,
+      language: submissions.language,
+      score: submissions.score,
+    })
+    .from(submissions)
+    .where(isNotNull(submissions.score))
+    .orderBy(asc(submissions.score))
+    .limit(20);
 
   return results.map((item, index) => ({
     rank: index + 1,
@@ -56,5 +84,9 @@ export const metricsRouter = createTRPCRouter({
 
   getShameLeaderboard: baseProcedure.query(async () => {
     return getShameLeaderboard();
+  }),
+
+  getLeaderboard: baseProcedure.query(async () => {
+    return getLeaderboard();
   }),
 });

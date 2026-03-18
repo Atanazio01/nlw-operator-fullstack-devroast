@@ -78,8 +78,8 @@ function ScoreRing({
             y2="0%"
           >
             <stop offset="0%" stopColor="var(--color-accent-green)" />
-            <stop offset="35%" stopColor="var(--color-accent-amber)" />
-            <stop offset="36%" stopColor="transparent" />
+            <stop offset="50%" stopColor="var(--color-accent-amber)" />
+            <stop offset="100%" stopColor="var(--color-accent-red)" />
           </linearGradient>
         </defs>
         <circle
