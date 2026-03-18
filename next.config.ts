@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       expire: 7200,
     },
   },
+  serverExternalPackages: ["@takumi-rs/core"],
 };
 
 export default nextConfig;

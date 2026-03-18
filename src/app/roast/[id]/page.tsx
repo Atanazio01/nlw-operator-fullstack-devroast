@@ -12,10 +12,43 @@ import { ScoreRing } from "@/components/ui/score-ring";
 import { SuggestedFixBlock } from "@/components/ui/suggested-fix-block";
 import { getRoastById } from "./utils";
 
-export const metadata = {
-  title: "Roast Results | devroast",
-  description: "Your code got roasted",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const result = await getRoastById(id);
+
+  if (!result) {
+    return { title: "Roast Not Found" };
+  }
+
+  const score = result.score ?? 0;
+
+  return {
+    title: `Roast Result: ${score}/10 | devroast`,
+    description: result.analysis.summary ?? "Your code got roasted",
+    openGraph: {
+      title: `Roast Result: ${score}/10`,
+      description: result.analysis.summary ?? "Your code got roasted",
+      images: [
+        {
+          url: `/api/og/${id}`,
+          width: 1200,
+          height: 630,
+          alt: `Code roast score: ${score}/10`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `Roast Result: ${score}/10`,
+      description: result.analysis.summary ?? "Your code got roasted",
+      images: [`/api/og/${id}`],
+    },
+  };
+}
 
 const verdictColors: Record<string, string> = {
   critical: "text-accent-red",
