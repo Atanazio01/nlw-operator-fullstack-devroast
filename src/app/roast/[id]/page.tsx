@@ -104,7 +104,7 @@ export default async function RoastResultPage({
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {result.findings.map((issue, i) => (
-                <AnalysisCardRoot key={i}>
+                <AnalysisCardRoot key={`${issue.title}-${i}`}>
                   <AnalysisCardContent>
                     <AnalysisCardBadge variant={issue.type} />
                     <AnalysisCardTitle>{issue.title}</AnalysisCardTitle>
@@ -140,7 +140,11 @@ export default async function RoastResultPage({
               </div>
               <div className="flex flex-col">
                 {result.diff.map((line, i) => (
-                  <DiffLine key={i} type={line.type} code={line.code} />
+                  <DiffLine
+                    key={`${line.type}-${line.code.slice(0, 20)}-${i}`}
+                    type={line.type}
+                    code={line.code}
+                  />
                 ))}
               </div>
             </div>

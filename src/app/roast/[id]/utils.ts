@@ -42,15 +42,10 @@ export async function getRoastById(id: string): Promise<RoastResult | null> {
 
   if (!analysis) return null;
 
-  const findingsList = await db
-    .select()
-    .from(findings)
-    .where(eq(findings.analysisId, analysis.id));
-
-  const diffList = await db
-    .select()
-    .from(diffs)
-    .where(eq(diffs.analysisId, analysis.id));
+  const [findingsList, diffList] = await Promise.all([
+    db.select().from(findings).where(eq(findings.analysisId, analysis.id)),
+    db.select().from(diffs).where(eq(diffs.analysisId, analysis.id)),
+  ]);
 
   return {
     submission: {
