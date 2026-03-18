@@ -1,10 +1,14 @@
 import { asc, isNotNull } from "drizzle-orm";
+import { cacheLife } from "next/cache";
 import { db } from "@/db";
 import { submissions } from "@/db/schema";
 import { baseProcedure, createTRPCRouter } from "../trpc";
 
 // Standalone function for server components to fetch shame leaderboard
 export async function getShameLeaderboard() {
+  "use cache";
+  cacheLife("hourly");
+
   const results = await db
     .select({
       id: submissions.id,
@@ -26,6 +30,9 @@ export async function getShameLeaderboard() {
 }
 
 export async function getLeaderboard() {
+  "use cache";
+  cacheLife("hourly");
+
   const results = await db
     .select({
       id: submissions.id,

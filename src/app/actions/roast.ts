@@ -36,43 +36,45 @@ export async function createRoast(
     try {
       const result = await analyzeCode(code, roastMode);
 
-      await db
-        .update(analyses)
-        .set({
-          status: "completed",
-          summary: result.summary,
-          updatedAt: new Date(),
-        })
-        .where(eq(analyses.id, analysis.id));
+      await db.transaction(async (tx) => {
+        await tx
+          .update(analyses)
+          .set({
+            status: "completed",
+            summary: result.summary,
+            updatedAt: new Date(),
+          })
+          .where(eq(analyses.id, analysis.id));
 
-      await db
-        .update(submissions)
-        .set({
-          score: result.score.toString(),
-        })
-        .where(eq(submissions.id, submission.id));
+        await tx
+          .update(submissions)
+          .set({
+            score: result.score.toString(),
+          })
+          .where(eq(submissions.id, submission.id));
 
-      if (result.findings.length > 0) {
-        await db.insert(findings).values(
-          result.findings.map((f) => ({
-            analysisId: analysis.id,
-            type: f.type,
-            title: f.title,
-            description: f.description,
-            suggestion: f.suggestion,
-          })),
-        );
-      }
+        if (result.findings.length > 0) {
+          await tx.insert(findings).values(
+            result.findings.map((f) => ({
+              analysisId: analysis.id,
+              type: f.type,
+              title: f.title,
+              description: f.description,
+              suggestion: f.suggestion,
+            })),
+          );
+        }
 
-      if (result.diff.length > 0) {
-        await db.insert(diffs).values(
-          result.diff.map((d) => ({
-            analysisId: analysis.id,
-            type: d.type,
-            code: d.code,
-          })),
-        );
-      }
+        if (result.diff.length > 0) {
+          await tx.insert(diffs).values(
+            result.diff.map((d) => ({
+              analysisId: analysis.id,
+              type: d.type,
+              code: d.code,
+            })),
+          );
+        }
+      });
 
       return { id: submission.id };
     } catch (error) {
