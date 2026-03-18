@@ -1,4 +1,9 @@
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
+
+if (!OPENROUTER_API_KEY) {
+  throw new Error("OPENROUTER_API_KEY environment variable is not set");
+}
+
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 const BASE_SYSTEM_PROMPT = `You are an expert code reviewer analyzing code for devroast.
@@ -68,21 +73,28 @@ export async function analyzeCode(
     ? ROAST_MODE_SYSTEM_PROMPT
     : BASE_SYSTEM_PROMPT;
 
-  const response = await fetch(OPENROUTER_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "anthropic/claude-3-haiku",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: code },
-      ],
-      response_format: { type: "json_object" },
-    }),
-  });
+  let response: Response;
+  try {
+    response = await fetch(OPENROUTER_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "anthropic/claude-3-haiku",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: code },
+        ],
+        response_format: { type: "json_object" },
+      }),
+    });
+  } catch (error) {
+    throw new Error(
+      `OpenRouter request failed: ${error instanceof Error ? error.message : "Unknown error"}`,
+    );
+  }
 
   if (!response.ok) {
     throw new Error(`OpenRouter API error: ${response.status}`);
