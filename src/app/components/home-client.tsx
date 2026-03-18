@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { createRoast } from "@/app/actions/roast";
 import { Metrics } from "@/components/metrics";
 import { ShameLeaderboard } from "@/components/shame-leaderboard";
 import { Button } from "@/components/ui/button";
@@ -18,8 +20,25 @@ interface HomepageClientProps {
 
 export function HomepageClient({ shameLeaderboardData }: HomepageClientProps) {
   const [code, setCode] = useState("");
+  const [roastMode, setRoastMode] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
   const MAX_CODE_LENGTH = 2000;
   const isOverLimit = code.length > MAX_CODE_LENGTH;
+
+  const handleSubmit = () => {
+    if (!code.trim() || isOverLimit) return;
+
+    startTransition(async () => {
+      try {
+        const result = await createRoast(code, roastMode);
+        router.push(`/roast/${result.id}`);
+      } catch (error) {
+        console.error("Failed to create roast:", error);
+        alert("Failed to analyze code. Please try again.");
+      }
+    });
+  };
 
   return (
     <main className="max-w-360 mx-auto px-8 py-4 flex flex-col items-center gap-3">
@@ -40,9 +59,17 @@ export function HomepageClient({ shameLeaderboardData }: HomepageClientProps) {
       <CodeEditor value={code} onChange={setCode} maxLength={MAX_CODE_LENGTH} />
 
       <div className="w-full max-w-140 flex items-center justify-between">
-        <Toggle label="roast mode" />
-        <Button size="small" disabled={!code.trim() || isOverLimit}>
-          roast_my_code
+        <Toggle
+          label="roast mode"
+          pressed={roastMode}
+          onPressedChange={setRoastMode}
+        />
+        <Button
+          size="small"
+          disabled={!code.trim() || isOverLimit || isPending}
+          onClick={handleSubmit}
+        >
+          {isPending ? "roasting..." : "roast_my_code"}
         </Button>
       </div>
 
