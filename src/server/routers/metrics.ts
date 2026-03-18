@@ -25,6 +25,27 @@ export async function getShameLeaderboard() {
   }));
 }
 
+export async function getLeaderboard() {
+  const results = await db
+    .select({
+      id: submissions.id,
+      code: submissions.code,
+      language: submissions.language,
+      score: submissions.score,
+    })
+    .from(submissions)
+    .where(isNotNull(submissions.score))
+    .orderBy(asc(submissions.score))
+    .limit(20);
+
+  return results.map((item, index) => ({
+    rank: index + 1,
+    score: parseFloat(item.score as string) || 0,
+    code: item.code,
+    language: item.language,
+  }));
+}
+
 export const metricsRouter = createTRPCRouter({
   getHomepageMetrics: baseProcedure.query(async () => {
     const [allSubmissions, totalCountResult] = await Promise.all([
@@ -56,5 +77,9 @@ export const metricsRouter = createTRPCRouter({
 
   getShameLeaderboard: baseProcedure.query(async () => {
     return getShameLeaderboard();
+  }),
+
+  getLeaderboard: baseProcedure.query(async () => {
+    return getLeaderboard();
   }),
 });
