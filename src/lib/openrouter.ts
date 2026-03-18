@@ -12,24 +12,28 @@ Return your response as a JSON object with this exact structure:
 {
   "score": number (0-10, lower is worse),
   "verdict": "critical" | "warning" | "good" | "needs_serious_help",
-  "summary": string (a short, catchy title/headline for the roast),
+  "summary": string (a brief title for the analysis),
   "findings": array of {
     "type": "critical" | "warning" | "good",
-    "title": string,
-    "description": string,
-    "suggestion": string (optional)
+    "title": string (issue name),
+    "description": string (explanation of the problem),
+    "suggestion": string (optional, how to fix)
   },
-  "diff": array of {
-    "type": "removed" | "added" | "context",
-    "code": string
-  }
+  "fixedCode": string (the corrected code)
 }
 
-Be thorough, specific, and constructive in your analysis.`;
+The fixedCode MUST:
+- Keep the SAME number of lines as the original
+- Keep the SAME line breaks as the original
+- Keep the SAME indentation as the original
+- Only change what is broken or uses bad practices
+- Fix syntax errors but preserve structure
+
+Example: if original has 5 lines, fixedCode must also have 5 lines.`;
 
 const ROAST_MODE_SYSTEM_PROMPT = `You are a SARCASTIC and HARSH code reviewer for devroast.
-Your job is to roast terrible code with humor and sarcasm.
-Make the user feel bad about their code choices while still being technically accurate.
+Your job is to roast terrible code with humor and sarcasm while still being helpful.
+Make the user feel bad about their code choices while providing actual useful corrections.
 Return your response as a JSON object with this exact structure:
 {
   "score": number (0-10, lower is worse, most code deserves 0-4),
@@ -37,17 +41,19 @@ Return your response as a JSON object with this exact structure:
   "summary": string (a sarcastic, funny headline about the code),
   "findings": array of {
     "type": "critical" | "warning" | "good",
-    "title": string (make these funny and insulting),
-    "description": string,
-    "suggestion": string (optional, roast them on how to fix it)
+    "title": string (funny but accurate issue name),
+    "description": string (explain the problem with attitude),
+    "suggestion": string (optional, roast them while suggesting a fix)
   },
-  "diff": array of {
-    "type": "removed" | "added" | "context",
-    "code": string
-  }
+  "fixedCode": string (the corrected code)
 }
 
-Be brutally honest, sarcastic, and entertaining.`;
+The fixedCode MUST:
+- Keep the SAME number of lines as the original
+- Keep the SAME line breaks as the original
+- Keep the SAME indentation as the original
+- Only change what is broken or uses bad practices
+- Fix syntax errors but preserve structure`;
 
 export interface RoastAnalysis {
   score: number;
@@ -59,9 +65,22 @@ export interface RoastAnalysis {
     description: string;
     suggestion?: string;
   }>;
-  diff: Array<{
+  fixedCode: string;
+}
+
+export interface RoastAnalysis {
+  score: number;
+  verdict: "critical" | "warning" | "good" | "needs_serious_help";
+  summary: string;
+  findings: Array<{
+    type: "critical" | "warning" | "good";
+    title: string;
+    description: string;
+    suggestion?: string;
+  }>;
+  suggestedFixes: Array<{
     type: "removed" | "added" | "context";
-    code: string;
+    content: string;
   }>;
 }
 
@@ -82,7 +101,7 @@ export async function analyzeCode(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "anthropic/claude-3-haiku",
+        model: "openai/gpt-4o-mini",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: code },

@@ -8,8 +8,8 @@ import {
   AnalysisCardTitle,
 } from "@/components/ui/analysis-card";
 import { CodeBlock } from "@/components/ui/code-block";
-import { DiffLine } from "@/components/ui/diff-line";
 import { ScoreRing } from "@/components/ui/score-ring";
+import { SuggestedFixBlock } from "@/components/ui/suggested-fix-block";
 import { getRoastById } from "./utils";
 
 export const metadata = {
@@ -103,8 +103,8 @@ export default async function RoastResultPage({
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {result.findings.map((issue, i) => (
-                <AnalysisCardRoot key={`${issue.title}-${i}`}>
+              {result.findings.map((issue) => (
+                <AnalysisCardRoot key={issue.title}>
                   <AnalysisCardContent>
                     <AnalysisCardBadge variant={issue.type} />
                     <AnalysisCardTitle>{issue.title}</AnalysisCardTitle>
@@ -118,8 +118,7 @@ export default async function RoastResultPage({
           </section>
         </>
       )}
-
-      {result.analysis.status === "completed" && result.diff.length > 0 && (
+      {result.analysis.status === "completed" && result.analysis.fixedCode && (
         <>
           <div className="h-px bg-border-primary" />
 
@@ -132,22 +131,10 @@ export default async function RoastResultPage({
                 suggested_fix
               </span>
             </div>
-            <div className="border border-border-primary bg-bg-input">
-              <div className="h-10 px-4 flex items-center border-b border-border-primary">
-                <span className="text-[12px] font-mono text-text-secondary">
-                  your_code.ts → improved_code.ts
-                </span>
-              </div>
-              <div className="flex flex-col">
-                {result.diff.map((line, i) => (
-                  <DiffLine
-                    key={`${line.type}-${line.code.slice(0, 20)}-${i}`}
-                    type={line.type}
-                    code={line.code}
-                  />
-                ))}
-              </div>
-            </div>
+            <SuggestedFixBlock
+              originalCode={result.submission.code}
+              fixedCode={result.analysis.fixedCode}
+            />
           </section>
         </>
       )}

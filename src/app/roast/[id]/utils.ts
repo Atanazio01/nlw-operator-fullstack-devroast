@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { analyses, diffs, findings, submissions } from "@/db/schema";
+import { analyses, findings, submissions } from "@/db/schema";
 
 export interface RoastResult {
   submission: {
@@ -13,16 +13,13 @@ export interface RoastResult {
   analysis: {
     status: "pending" | "processing" | "completed" | "failed";
     summary: string | null;
+    fixedCode: string | null;
   };
   findings: Array<{
     type: "critical" | "warning" | "good" | "needs_serious_help";
     title: string;
     description: string | null;
     suggestion: string | null;
-  }>;
-  diff: Array<{
-    type: "removed" | "added" | "context";
-    code: string;
   }>;
   score: number | null;
 }
@@ -42,10 +39,10 @@ export async function getRoastById(id: string): Promise<RoastResult | null> {
 
   if (!analysis) return null;
 
-  const [findingsList, diffList] = await Promise.all([
-    db.select().from(findings).where(eq(findings.analysisId, analysis.id)),
-    db.select().from(diffs).where(eq(diffs.analysisId, analysis.id)),
-  ]);
+  const findingsList = await db
+    .select()
+    .from(findings)
+    .where(eq(findings.analysisId, analysis.id));
 
   return {
     submission: {
@@ -58,16 +55,13 @@ export async function getRoastById(id: string): Promise<RoastResult | null> {
     analysis: {
       status: analysis.status,
       summary: analysis.summary,
+      fixedCode: analysis.fixedCode,
     },
     findings: findingsList.map((f) => ({
       type: f.type,
       title: f.title,
       description: f.description,
       suggestion: f.suggestion,
-    })),
-    diff: diffList.map((d) => ({
-      type: d.type,
-      code: d.code,
     })),
     score: submission.score ? parseFloat(submission.score as string) : null,
   };

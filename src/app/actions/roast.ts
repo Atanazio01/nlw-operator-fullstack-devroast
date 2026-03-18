@@ -2,7 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { analyses, diffs, findings, submissions } from "@/db/schema";
+import { analyses, findings, submissions } from "@/db/schema";
 import { analyzeCode } from "@/lib/openrouter";
 
 const MAX_RETRIES = 2;
@@ -19,6 +19,7 @@ export async function createRoast(
       code,
       roastMode,
       lineCount,
+      language: "javascript",
     })
     .returning();
 
@@ -42,37 +43,39 @@ export async function createRoast(
           .set({
             status: "completed",
             summary: result.summary,
+            fixedCode: result.fixedCode || null,
             updatedAt: new Date(),
           })
           .where(eq(analyses.id, analysis.id));
 
+        const score =
+          typeof result.score === "number" &&
+          result.score >= 0 &&
+          result.score <= 10
+            ? result.score.toString()
+            : "5.0";
+
         await tx
           .update(submissions)
           .set({
-            score: result.score.toString(),
+            score,
           })
           .where(eq(submissions.id, submission.id));
 
-        if (result.findings.length > 0) {
-          await tx.insert(findings).values(
-            result.findings.map((f) => ({
+        if (result.findings && result.findings.length > 0) {
+          const validFindings = result.findings
+            .filter((f) => f.type && f.title && typeof f.title === "string")
+            .map((f) => ({
               analysisId: analysis.id,
-              type: f.type,
+              type: f.type as "critical" | "warning" | "good",
               title: f.title,
-              description: f.description,
-              suggestion: f.suggestion,
-            })),
-          );
-        }
+              description: f.description || null,
+              suggestion: f.suggestion || null,
+            }));
 
-        if (result.diff.length > 0) {
-          await tx.insert(diffs).values(
-            result.diff.map((d) => ({
-              analysisId: analysis.id,
-              type: d.type,
-              code: d.code,
-            })),
-          );
+          if (validFindings.length > 0) {
+            await tx.insert(findings).values(validFindings);
+          }
         }
       });
 

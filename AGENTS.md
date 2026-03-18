@@ -1,5 +1,8 @@
 # AGENTS.md - Padrões do Projeto
 
+## Idioma
+**SEMPRE responder em português brasileiro (pt-BR)** - O usuário solicitou explicitamente.
+
 ## Stack
 - Next.js 15 (App Router)
 - React 19
