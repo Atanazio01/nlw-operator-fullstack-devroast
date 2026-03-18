@@ -41,12 +41,19 @@ export const findingTypeEnum = pgEnum("finding_type", [
   "needs_serious_help",
 ]);
 
+export const diffTypeEnum = pgEnum("diff_type", [
+  "removed",
+  "added",
+  "context",
+]);
+
 export const submissions = pgTable("submissions", {
   id: uuid("id").primaryKey().defaultRandom(),
   code: text("code").notNull(),
   language: languageEnum("language").notNull().default("javascript"),
   roastMode: boolean("roast_mode").notNull().default(false),
   score: decimal("score", { precision: 3, scale: 1 }),
+  lineCount: integer("line_count"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -75,9 +82,20 @@ export const findings = pgTable("findings", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const diffs = pgTable("diffs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  analysisId: uuid("analysis_id")
+    .references(() => analyses.id, { onDelete: "cascade" })
+    .notNull(),
+  type: diffTypeEnum("type").notNull(),
+  code: text("code").notNull(),
+});
+
 export type Submission = typeof submissions.$inferSelect;
 export type NewSubmission = typeof submissions.$inferInsert;
 export type Analysis = typeof analyses.$inferSelect;
 export type NewAnalysis = typeof analyses.$inferInsert;
 export type Finding = typeof findings.$inferSelect;
 export type NewFinding = typeof findings.$inferInsert;
+export type Diff = typeof diffs.$inferSelect;
+export type NewDiff = typeof diffs.$inferInsert;
